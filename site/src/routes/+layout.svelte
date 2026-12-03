@@ -11,7 +11,7 @@
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link rel="preconnect" href="https://fonts.gstatic.com">
 	<link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&family=Roboto+Slab:wght@100..900&display=swap" rel="stylesheet">
-	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=search" />
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=upload" />
 </svelte:head>
 
 {@render children()}
@@ -38,8 +38,10 @@
 		align-items: center;
 		padding: 1rem 2rem;
 		background-color: white;
-		box-shadow: 0 2px 4px var(--shadow-color);
 		margin: auto;
+        position: relative;
+        z-index: 1;
+        box-shadow: 0 2px 4px var(--shadow-color);
 	}
 	:global(nav img) {
 		width: 30px;
@@ -69,7 +71,9 @@
 		text-align: center;
 		background-color: var(--diop-darker);
 		color: var(--text-footer);
-		box-shadow: 0 2px 4px var(--shadow-color);
+        position: relative;
+        z-index: 1;
+        box-shadow: 0 -2px 4px var(--shadow-color);
 	}
 	:global(.footer-content) {
 		display: flex;
