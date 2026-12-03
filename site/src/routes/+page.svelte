@@ -63,6 +63,16 @@
             height: auto;
         }
     }
+    @media (max-width: 736px) {
+        .hero, .cards {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .hero-left {
+            padding-right: 0;
+        }
+    }
     .technologies {
         padding: 2rem;
         padding-bottom: 5rem;
