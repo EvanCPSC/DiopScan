@@ -13,6 +13,10 @@ dependencies = [
     "numpy>=2.0",
     "pandas>=2.0",
     "pillow>=10.0",
+    "torch>=2.14,<2.15",
+    "torchvision>=0.29,<0.30",
+    "scikit-learn>=1.5",
+    "matplotlib>=3.9",
 ]
 
 [project.scripts]
@@ -21,3 +25,18 @@ diopscan = "diopscan:main"
 [build-system]
 requires = ["uv_build>=0.13.7,<0.14.0"]
 build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "ipykernel>=7.4.0",
+]
+
+# CUDA builds of PyTorch on Windows/Linux; macOS uses the regular PyPI builds.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu130", marker = "sys_platform != 'darwin'" }]
+torchvision = [{ index = "pytorch-cu130", marker = "sys_platform != 'darwin'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
