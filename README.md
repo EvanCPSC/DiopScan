@@ -35,6 +35,15 @@ curl -X POST http://127.0.0.1:5000/predict \
   -F "image=@/path/to/image.jpg"
 ```
 
+## Run with Docker
+
+```sh
+docker build -t diopscan-api .
+docker run --rm -p 7860:7860 diopscan-api
+```
+
+The API will be available at `http://localhost:7860`.
+
 # Frontend
 
 To run commands on the frontend, please `cd` into the `site` directory:
