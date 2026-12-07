@@ -21,16 +21,59 @@
         <h2>Technologies</h2>
         <div class="cards">
             <div class="card">
-                <h3>Lorem Ipsum</h3>
-                <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed dictum sem ac sagittis blandit. Sed eleifend molestie tincidunt. Vestibulum at elit orci. Proin iaculis, orci.</p>
+                <h3>Machine Learning Model</h3>
+                <p>
+                    A 
+                    <a href="https://developers.google.com/machine-learning/glossary/#convolutional_neural_network" target="_blank">
+                        Convolutional Neural Network (CNN)
+                    </a>
+                    was chosen because it is well-suited for image classification tasks. 
+                    CNNs can automatically learn and identify visual patterns and features within images, 
+                    making them effective for analyzing medical images and classifying them into different categories.
+                </p>
             </div>
             <div class="card">
-                <h3>Lorem Ipsum</h3>
-                <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed dictum sem ac sagittis blandit. Sed eleifend molestie tincidunt. Vestibulum at elit orci. Proin iaculis, orci.</p>
+                <h3>Python Libraries</h3>
+                <p>
+                    Using Python3 as a backend, we used several libraries:
+                </p>
+                    <ul>
+                        <li>
+                            <a href="https://www.tensorflow.org/" target="_blank">
+                                TensorFlow
+                            </a> for building and training the CNN model.
+                        </li>
+                        <li>
+                            <a href="https://numpy.org/" target="_blank">
+                                NumPy
+                            </a> for numerical computations and array operations.
+                        </li>
+                        <li>
+                            <a href="https://pandas.pydata.org/" target="_blank">
+                                Pandas
+                            </a> for data manipulation and analysis.
+                        </li>
+                        <li>
+                            <a href="https://matplotlib.org/" target="_blank">
+                                Matplotlib
+                            </a> for data visualization and plotting.
+                        </li>
+                    </ul>
             </div>
             <div class="card">
-                <h3>Lorem Ipsum</h3>
-                <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed dictum sem ac sagittis blandit. Sed eleifend molestie tincidunt. Vestibulum at elit orci. Proin iaculis, orci.</p>
+                <h3>Dataset</h3>
+                <p>
+                    Our initial dataset is a 
+                    <a href="https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/DBW86T" target="_blank">
+                        Havard Dataverse HAM10000
+                    </a>,
+                    consisting of dermatoscopic sample images, organized an encoded by 
+                    <a href="https://www.kaggle.com/datasets/kmader/skin-cancer-mnist-ham10000" target="_blank">
+                        K Scott Mader on Kaggle
+                    </a>.
+                    This dataset contains a large number of high-quality and well-annotated images,
+                    making it a good start into identifying different types of cancer in the future.
+                </p>
             </div>
         </div>
     </div>
