@@ -1,12 +1,15 @@
-# DiopScan — Local Setup and Running Instructions
+DiopScan — Local Setup and Running Instructions
 
-## Project purpose
++=====+ Project purpose +=====+
+
 DiopScan is a coursework image-classification application. Its Flask API
 accepts a skin-lesion image and returns predictions from two ResNet18 models.
 The Svelte frontend is a separate development application. The API result is
 an AI estimate, not a medical diagnosis; do not use it for clinical decisions.
 
-## System requirements
+
++=====+ System requirements +=====+
+
 - Operating system: Linux, macOS, or Windows. Docker Desktop is recommended
   for the most consistent API setup; Docker Engine is also supported.
 - API runtime: Python 3.14 (the project requires Python >=3.14), or Docker.
@@ -17,7 +20,8 @@ an AI estimate, not a medical diagnosis; do not use it for clinical decisions.
 - The two trained model files are included in models/:
   resnet18_finetuned.pt and resnet18_sqrt_weights.pt.
 
-## Install the API with Docker (recommended)
++=====+ Install the API with Docker (recommended) +=====+
+
 1. Install Docker Desktop (Windows/macOS) or Docker Engine (Linux), and make
    sure Docker is running.
 2. Open a terminal in the project root (the folder containing this file and
@@ -30,7 +34,8 @@ an AI estimate, not a medical diagnosis; do not use it for clinical decisions.
    files into the image. It may take several minutes and use several gigabytes
    of disk space.
 
-## Run the API with Docker
++=====+ Run the API with Docker +=====+
+
 Start the API from the project root:
 
    docker run --rm -p 7860:7860 diopscan-api
@@ -55,7 +60,8 @@ Uploads are limited to 10 MiB. The endpoint returns JSON. Do not upload
 patient-identifiable images unless you have approval and appropriate privacy
 protections.
 
-## Alternative: run the API directly with Python
++=====+ Alternative: run the API directly with Python +=====+
+
 1. Install uv (https://docs.astral.sh/uv/getting-started/installation/).
 2. From the project root, install the locked project dependencies:
 
@@ -73,7 +79,8 @@ DIOPSCAN_SQRT_MODEL. The uncertainty cutoff can be changed with
 DIOPSCAN_UNCERTAINTY_THRESHOLD (default 0.5). Defaults expect the model files
 inside models/ relative to the project root.
 
-## Install and run the frontend
++=====+ Install and run the frontend +=====+
+
 The frontend is separate from the API. To install and start its development
 server:
 
@@ -95,7 +102,7 @@ terminal running. To create a production build instead, run `npm run build`
 from site/. The current frontend is a development scaffold; run the API
 separately using the instructions above.
 
-## Project contents
++=====+ Project contents +=====+
 - src/diopscan/: Flask API and prediction code
 - models/: trained model weights required by the API
 - site/: SvelteKit frontend
