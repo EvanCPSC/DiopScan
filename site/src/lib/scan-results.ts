@@ -4,10 +4,22 @@ export interface ScanFile {
 	type: string;
 }
 
+export interface Prediction {
+	prediction: string;
+	class_code: string;
+	confidence: number;
+	probabilities: Record<string, number>;
+	model_predictions: Record<string, string>;
+	uncertain: boolean;
+	uncertainty_reasons: string[];
+	message: string;
+}
+
 export interface ScanResult {
 	id: string;
 	createdAt: string;
 	files: ScanFile[];
+	prediction?: Prediction;
 }
 
 const storageKey = 'diopscan.scanResults';
@@ -25,6 +37,31 @@ function isScanFile(value: unknown): value is ScanFile {
 	);
 }
 
+function isPrediction(value: unknown): value is Prediction {
+	return (
+		typeof value === 'object' &&
+		value !== null &&
+		'prediction' in value &&
+		typeof value.prediction === 'string' &&
+		'class_code' in value &&
+		typeof value.class_code === 'string' &&
+		'confidence' in value &&
+		typeof value.confidence === 'number' &&
+		'probabilities' in value &&
+		typeof value.probabilities === 'object' &&
+		value.probabilities !== null &&
+		'model_predictions' in value &&
+		typeof value.model_predictions === 'object' &&
+		value.model_predictions !== null &&
+		'uncertain' in value &&
+		typeof value.uncertain === 'boolean' &&
+		'uncertainty_reasons' in value &&
+		Array.isArray(value.uncertainty_reasons) &&
+		'message' in value &&
+		typeof value.message === 'string'
+	);
+}
+
 function isScanResult(value: unknown): value is ScanResult {
 	return (
 		typeof value === 'object' &&
@@ -35,7 +72,8 @@ function isScanResult(value: unknown): value is ScanResult {
 		typeof value.createdAt === 'string' &&
 		'files' in value &&
 		Array.isArray(value.files) &&
-		value.files.every(isScanFile)
+		value.files.every(isScanFile) &&
+		(!('prediction' in value) || isPrediction(value.prediction))
 	);
 }
 

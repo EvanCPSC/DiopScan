@@ -44,7 +44,28 @@
     {#if currentResult}
         <section class="current-result">
             <h2>Current Scan</h2>
-            <p class="placeholder">Results for this scan will appear here once analysis is available.</p>
+            {#if currentResult.prediction}
+                <div class="prediction" class:uncertain={currentResult.prediction.uncertain}>
+                    <h3>{currentResult.prediction.prediction}</h3>
+                    <p>{currentResult.prediction.message}</p>
+                    <p>Confidence: {(currentResult.prediction.confidence * 100).toFixed(1)}%</p>
+                    {#if currentResult.prediction.uncertainty_reasons.length > 0}
+                        <ul>
+                            {#each currentResult.prediction.uncertainty_reasons as reason}
+                                <li>{reason}</li>
+                            {/each}
+                        </ul>
+                    {/if}
+                </div>
+                <h3>Class probabilities</h3>
+                <ul>
+                    {#each Object.entries(currentResult.prediction.probabilities) as [label, probability]}
+                        <li>{label}: {(probability * 100).toFixed(1)}%</li>
+                    {/each}
+                </ul>
+            {:else}
+                <p class="placeholder">This saved scan does not contain a prediction.</p>
+            {/if}
             <h3>Files analyzed</h3>
             <ul>
                 {#each currentResult.files as file}
@@ -76,6 +97,14 @@
     }
     .placeholder {
         color: #666;
+    }
+    .prediction {
+        padding: 1rem;
+        border-left: 4px solid var(--diop-dark);
+        background: var(--primary-bg);
+    }
+    .prediction.uncertain {
+        border-color: #a32121;
     }
     .error-message {
         color: #a32121;
