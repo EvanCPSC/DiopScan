@@ -13,6 +13,28 @@ uv run --with jupyter jupyter lab notebooks/preprocess.ipynb
 ```
 
 
+# API
+
+Place `resnet18_finetuned.pt` and `resnet18_sqrt_weights.pt` in the `models/` directory, then start the API:
+
+```sh
+uv sync
+uv run flask --app diopscan run
+```
+
+Check that the models are available:
+
+```sh
+curl http://127.0.0.1:5000/health
+```
+
+Send an image for prediction:
+
+```sh
+curl -X POST http://127.0.0.1:5000/predict \
+  -F "image=@/path/to/image.jpg"
+```
+
 # Frontend
 
 To run commands on the frontend, please `cd` into the `site` directory:
