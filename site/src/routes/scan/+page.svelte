@@ -1,7 +1,95 @@
 <script lang="ts">
-	import diopscanLogo from '#lib/assets/diopscan.svg';
-    import Navbar from '#lib/components/Navbar.svelte';
-    import Footer from '#lib/components/Footer.svelte';
+	import { onMount } from 'svelte';
+	import { goto } from '$app/navigation';
+	import Footer from '#lib/components/Footer.svelte';
+	import Navbar from '#lib/components/Navbar.svelte';
+	import PreviousResults from '#lib/components/PreviousResults.svelte';
+	import { readScanResults, recordScanResult, type ScanResult } from '#lib/scan-results.ts';
+
+	const allowedExtensions = new Set(['jpg', 'jpeg', 'png', 'dcm', 'dicom']);
+	const maxFileSize = 10 * 1024 * 1024;
+
+	let fileInput: HTMLInputElement | undefined;
+	let selectedFiles = $state<File[]>([]);
+	let fileError = $state('');
+	let submitError = $state('');
+	let historyError = $state('');
+	let previousResults = $state<ScanResult[]>([]);
+	let isDragging = $state(false);
+
+	onMount(() => {
+		try {
+			previousResults = readScanResults();
+		} catch (error) {
+			historyError = error instanceof Error ? error.message : 'Unable to load previous results.';
+		}
+	});
+
+	function acceptFiles(files: FileList | File[]) {
+		const incomingFiles = Array.from(files);
+		if (incomingFiles.length === 0) return;
+
+		selectedFiles = [];
+		fileError = '';
+		submitError = '';
+
+		const unsupportedFiles = incomingFiles.filter((file) => {
+			const extension = file.name.split('.').pop()?.toLowerCase();
+			return !extension || !allowedExtensions.has(extension);
+		});
+		if (unsupportedFiles.length > 0) {
+			fileError = `Unsupported file type: ${unsupportedFiles.map((file) => file.name).join(', ')}. Choose JPG, PNG, or DICOM files.`;
+			return;
+		}
+
+		const oversizedFiles = incomingFiles.filter((file) => file.size > maxFileSize);
+		if (oversizedFiles.length > 0) {
+			fileError = `Files must be 10MB or smaller: ${oversizedFiles.map((file) => file.name).join(', ')}.`;
+			return;
+		}
+
+		selectedFiles = incomingFiles;
+	}
+
+	function handleFileInputChange(event: Event) {
+		if (!(event.currentTarget instanceof HTMLInputElement)) return;
+		acceptFiles(event.currentTarget.files ?? []);
+		event.currentTarget.value = '';
+	}
+
+	function handleDragOver(event: DragEvent) {
+		event.preventDefault();
+		if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy';
+		isDragging = true;
+	}
+
+	function handleDrop(event: DragEvent) {
+		event.preventDefault();
+		isDragging = false;
+		if (event.dataTransfer) acceptFiles(event.dataTransfer.files);
+	}
+
+	async function startScan() {
+		fileError = '';
+		submitError = '';
+		if (selectedFiles.length === 0) {
+			fileError = 'Choose at least one file before starting a scan.';
+			return;
+		}
+
+		const result: ScanResult = {
+			id: crypto.randomUUID(),
+			createdAt: new Date().toISOString(),
+			files: selectedFiles.map(({ name, size, type }) => ({ name, size, type }))
+		};
+
+		try {
+			recordScanResult(result);
+			await goto(`/results?id=${encodeURIComponent(result.id)}`);
+		} catch (error) {
+			submitError = error instanceof Error ? error.message : 'Unable to save this scan.';
+		}
+	}
 </script>
 
 <Navbar />
@@ -14,14 +102,43 @@
         </div>
         <div class="upload-flex-container">
             <div class="upload-box">
-                <div class="upload-box-drag-drop">
+                <input
+                    class="file-input"
+                    id="scan-file-input"
+                    type="file"
+                    accept=".jpg,.jpeg,.png,.dcm,.dicom,image/jpeg,image/png,application/dicom"
+                    multiple
+                    bind:this={fileInput}
+                    onchange={handleFileInputChange}
+                />
+                <label
+                    for="scan-file-input"
+                    class="upload-box-drag-drop"
+                    class:dragging={isDragging}
+                    ondragover={handleDragOver}
+                    ondragleave={() => (isDragging = false)}
+                    ondrop={handleDrop}
+                >
                     <span class="material-symbols-outlined">
                         upload
                     </span>
-                    <p>Drag and drop your file here</p>
-                </div>
+                    <p>Drag and drop your file(s) here</p>
+                    <p>JPG, PNG, or DICOM — up to 10MB each</p>
+                </label>
                 <p>or</p>
-                <button class="upload-browse-button">Browse Files</button>
+                <button class="upload-browse-button" type="button" onclick={() => fileInput?.click()}>
+                    Browse Files
+                </button>
+                {#if selectedFiles.length > 0}
+                    <ul class="selected-files" aria-label="Selected files">
+                        {#each selectedFiles as file, index (`${file.name}-${index}`)}
+                            <li>{file.name} ({(file.size / (1024 * 1024)).toFixed(2)} MB)</li>
+                        {/each}
+                    </ul>
+                {/if}
+                {#if fileError}
+                    <p class="error-message" role="alert">{fileError}</p>
+                {/if}
             </div>
             <div class="upload-container-right">
                 <div class="upload-progress">
@@ -35,22 +152,32 @@
                     </div>
                     <div class="progress-bar"></div>
                 </div>
-                <button class="upload-button">Start Scan</button>
+                <button class="upload-button" type="button" onclick={startScan}>Start Scan</button>
             </div>
         </div>
+        {#if submitError}
+            <p class="error-message" role="alert">{submitError}</p>
+        {/if}
     </div>
-    <div class="upload-results-container">
-        <h2>Previous Results</h2>
-        <p>No previous results found.</p>
-    </div>
+    <PreviousResults results={previousResults} errorMessage={historyError} />
 </main>
 
 <Footer />
 
 <style>
+    .file-input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+    }
     .upload-container,
-    .upload-container *,
-    .upload-results-container {
+    .upload-container * {
         box-sizing: border-box;
     }
     .upload-container {
@@ -98,6 +225,10 @@
         padding: 1rem;
         width: 70%;
         cursor: pointer;
+        &.dragging {
+            border-color: var(--diop-dark);
+            background-color: #d7f0ed;
+        }
         span {
             font-size: 3rem;
             color: #555;
@@ -164,11 +295,16 @@
         border-radius: 5px;
         cursor: pointer;
     }
-    .upload-results-container {
-        margin-top: 2rem;
-        padding: 1rem;
-        background-color: #f9f9f9;
+    .selected-files {
         width: 100%;
+        padding-left: 1.5rem;
+        overflow-wrap: anywhere;
+    }
+    .selected-files {
+        margin-bottom: 0;
+    }
+    .error-message {
+        color: #a32121;
     }
     @media (max-width: 736px) {
         .upload-flex-container {
