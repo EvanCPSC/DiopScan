@@ -25,6 +25,7 @@
 		--text-color: #333333;
 		--text-footer: #496b79;
 		--shadow-color: rgba(0, 0, 0, 0.1);
+		--diop-gradient: linear-gradient(45deg, var(--diop-dark) 0%, var(--diop-light) 100%);
 	}
 	:global(body) {
 		margin: 0;

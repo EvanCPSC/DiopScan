@@ -25,6 +25,14 @@
             </div>
             <div class="upload-container-right">
                 <div class="upload-progress">
+                    <div class="upload-tips">
+                        <h3>Tips</h3>
+                        <ul>
+                            <li>Supported file types: JPG, PNG, DICOM</li>
+                            <li>Maximum file size: 10MB</li>
+                            <li>Ensure images are clear and well-lit for best results.</li>
+                        </ul>
+                    </div>
                     <div class="progress-bar"></div>
                 </div>
                 <button class="upload-button">Start Scan</button>
@@ -40,6 +48,11 @@
 <Footer />
 
 <style>
+    .upload-container,
+    .upload-container *,
+    .upload-results-container {
+        box-sizing: border-box;
+    }
     .upload-container {
         display: flex;
         flex-direction: column;
@@ -66,11 +79,10 @@
         width: 100%;
     }
     .upload-box {
-        width: 300px;
-        height: 200px;
         border: 2px solid #ddd;
         border-radius: 25px;
-        flex: 2;
+        flex: 2 1 0;
+        min-width: 0;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -99,7 +111,8 @@
         cursor: pointer;
     }
     .upload-container-right {
-        flex: 1;
+        flex: 1 1 0;
+        min-width: 0;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -107,21 +120,45 @@
     }
     .upload-progress {
         width: 100%;
-        height: 20px;
-        background-color: #f3f3f3;
-        border-radius: 10px;
+        border: 2px solid #ddd;
+        border-radius: 25px;
+        background-color: #eee;
         overflow: hidden;
         margin-bottom: 1rem;
     }
+    .upload-tips {
+        text-align: left;
+        margin-bottom: 1rem;
+        h3 {
+            font-size: 1rem;
+            font-family: "Roboto Slab", serif;
+            margin-bottom: 0.5rem;
+            text-align: center;
+        }
+        ul {
+            list-style-type: disc;
+            padding-left: 1.5rem;
+            li {
+                margin-bottom: 0.25rem;
+                font-size: 0.9rem;
+                color: #888;
+            }
+            li::marker {
+                color: var(--text-color);
+            }
+        }
+        padding: 0.5rem;
+    }
     .progress-bar {
         width: 0%;
-        height: 100%;
-        background-color: #4caf50;
+        height: 20px;
+        background: var(--diop-gradient);
         transition: width 0.3s;
     }
     .upload-button {
+        width: 100%;
         padding: 0.5rem 1rem;
-        background-color: #4caf50;
+        background: var(--diop-gradient);
         color: white;
         border: none;
         border-radius: 5px;
@@ -132,5 +169,15 @@
         padding: 1rem;
         background-color: #f9f9f9;
         width: 100%;
+    }
+    @media (max-width: 736px) {
+        .upload-flex-container {
+            flex-direction: column;
+        }
+        .upload-box,
+        .upload-container-right {
+            flex: none;
+            width: 100%;
+        }
     }
 </style>
