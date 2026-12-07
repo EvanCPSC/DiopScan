@@ -4,9 +4,9 @@
 	import Footer from '#lib/components/Footer.svelte';
 	import Navbar from '#lib/components/Navbar.svelte';
 	import PreviousResults from '#lib/components/PreviousResults.svelte';
-	import { readScanResults, recordScanResult, type ScanResult } from '#lib/scan-results.ts';
+	import { readScanResults, recordScanResult, type Prediction, type ScanResult } from '#lib/scan-results.ts';
 
-	const allowedExtensions = new Set(['jpg', 'jpeg', 'png', 'dcm', 'dicom']);
+	const allowedExtensions = new Set(['jpg', 'jpeg', 'png']);
 	const maxFileSize = 10 * 1024 * 1024;
 
 	let fileInput: HTMLInputElement | undefined;
@@ -16,6 +16,7 @@
 	let historyError = $state('');
 	let previousResults = $state<ScanResult[]>([]);
 	let isDragging = $state(false);
+	let isSubmitting = $state(false);
 
 	onMount(() => {
 		try {
@@ -38,7 +39,11 @@
 			return !extension || !allowedExtensions.has(extension);
 		});
 		if (unsupportedFiles.length > 0) {
-			fileError = `Unsupported file type: ${unsupportedFiles.map((file) => file.name).join(', ')}. Choose JPG, PNG, or DICOM files.`;
+			fileError = `Unsupported file type: ${unsupportedFiles.map((file) => file.name).join(', ')}. Choose a JPG or PNG image.`;
+			return;
+		}
+		if (incomingFiles.length !== 1) {
+			fileError = 'Choose one image per scan.';
 			return;
 		}
 
@@ -72,22 +77,41 @@
 	async function startScan() {
 		fileError = '';
 		submitError = '';
-		if (selectedFiles.length === 0) {
-			fileError = 'Choose at least one file before starting a scan.';
+		if (selectedFiles.length !== 1) {
+			fileError = 'Choose one image before starting a scan.';
 			return;
 		}
 
-		const result: ScanResult = {
-			id: crypto.randomUUID(),
-			createdAt: new Date().toISOString(),
-			files: selectedFiles.map(({ name, size, type }) => ({ name, size, type }))
-		};
-
+		isSubmitting = true;
 		try {
+			const form = new FormData();
+			form.append('image', selectedFiles[0]);
+			const response = await fetch('/api/predict', { method: 'POST', body: form });
+			const responseText = await response.text();
+			let body: { error?: string } & Partial<Prediction>;
+			try {
+				body = JSON.parse(responseText);
+			} catch {
+				throw new Error(
+					responseText
+						? `API returned an unexpected response (${response.status}). Check that the API is running on port 7860.`
+						: 'The API returned an empty response. Check that it is running on port 7860.'
+				);
+			}
+			if (!response.ok) throw new Error(body.error ?? `Analysis failed (${response.status}).`);
+
+			const result: ScanResult = {
+				id: crypto.randomUUID(),
+				createdAt: new Date().toISOString(),
+				files: selectedFiles.map(({ name, size, type }) => ({ name, size, type })),
+				prediction: body as Prediction
+			};
 			recordScanResult(result);
 			await goto(`/results?id=${encodeURIComponent(result.id)}`);
 		} catch (error) {
-			submitError = error instanceof Error ? error.message : 'Unable to save this scan.';
+			submitError = error instanceof Error ? error.message : 'Unable to connect to the analysis API.';
+		} finally {
+			isSubmitting = false;
 		}
 	}
 </script>
@@ -106,8 +130,7 @@
                     class="file-input"
                     id="scan-file-input"
                     type="file"
-                    accept=".jpg,.jpeg,.png,.dcm,.dicom,image/jpeg,image/png,application/dicom"
-                    multiple
+                    accept=".jpg,.jpeg,.png,image/jpeg,image/png"
                     bind:this={fileInput}
                     onchange={handleFileInputChange}
                 />
@@ -122,8 +145,8 @@
                     <span class="material-symbols-outlined">
                         upload
                     </span>
-                    <p>Drag and drop your file(s) here</p>
-                    <p>JPG, PNG, or DICOM — up to 10MB each</p>
+                    <p>Drag and drop an image here</p>
+                    <p>JPG or PNG — up to 10MB</p>
                 </label>
                 <p>or</p>
                 <button class="upload-browse-button" type="button" onclick={() => fileInput?.click()}>
@@ -145,14 +168,16 @@
                     <div class="upload-tips">
                         <h3>Tips</h3>
                         <ul>
-                            <li>Supported file types: JPG, PNG, DICOM</li>
-                            <li>Maximum file size: 10MB</li>
+                            <li>Supported file types: JPG or PNG</li>
+                            <li>One image, maximum 10MB</li>
                             <li>Ensure images are clear and well-lit for best results.</li>
                         </ul>
                     </div>
                     <div class="progress-bar"></div>
                 </div>
-                <button class="upload-button" type="button" onclick={startScan}>Start Scan</button>
+                <button class="upload-button" type="button" onclick={startScan} disabled={isSubmitting}>
+                    {isSubmitting ? 'Analyzing…' : 'Start Scan'}
+                </button>
             </div>
         </div>
         {#if submitError}

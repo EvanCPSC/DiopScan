@@ -1,4 +1,4 @@
-DiopScan — Local Setup and Running Instructions
+DIOPSCAN — LOCAL SETUP AND RUNNING INSTRUCTIONS
 
 +=====+ Project purpose +=====+
 
@@ -6,7 +6,6 @@ DiopScan is a coursework image-classification application. Its Flask API
 accepts a skin-lesion image and returns predictions from two ResNet18 models.
 The Svelte frontend is a separate development application. The API result is
 an AI estimate, not a medical diagnosis; do not use it for clinical decisions.
-
 
 +=====+ System requirements +=====+
 
@@ -69,10 +68,10 @@ protections.
 
 3. Start the Flask API:
 
-   uv run flask --app diopscan run --host 127.0.0.1 --port 5000
+   uv run flask --app diopscan run --host 127.0.0.1 --port 7860
 
-4. Check it at http://127.0.0.1:5000/health and send requests to
-   http://127.0.0.1:5000/predict as described above (use port 5000).
+4. Check it at http://127.0.0.1:7860/health and send requests to
+   http://127.0.0.1:7860/predict as described above (use port 7860).
 
 The model paths can be changed with DIOPSCAN_FINETUNED_MODEL and
 DIOPSCAN_SQRT_MODEL. The uncertainty cutoff can be changed with
@@ -81,8 +80,9 @@ inside models/ relative to the project root.
 
 +=====+ Install and run the frontend +=====+
 
-The frontend is separate from the API. To install and start its development
-server:
+The frontend is separate from the API. Its Vite development server proxies
+`/api` requests to the API at `http://127.0.0.1:7860`. Start the API first,
+then install and start the frontend:
 
 1. Install Node.js 22 LTS.
 2. In a terminal, change to the site directory:
@@ -98,9 +98,10 @@ server:
    npm run dev
 
 Open the local URL printed by Vite (normally http://localhost:5173). Keep the
-terminal running. To create a production build instead, run `npm run build`
-from site/. The current frontend is a development scaffold; run the API
-separately using the instructions above.
+terminal running. The scan page sends one JPG or PNG image to the API and
+shows the returned prediction. Scan summaries are stored in this browser's local
+storage; uploaded image data is not saved by the frontend. To create a
+production build instead, run `npm run build` from site/.
 
 +=====+ Project contents +=====+
 - src/diopscan/: Flask API and prediction code
