@@ -9,6 +9,9 @@ from torchvision import models, transforms
 
 from . import app
 
+app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024  # 10 MiB upload limit
+MAX_IMAGE_PIXELS = 25_000_000
+
 # HAM10000 class codes mapped to labels that make sense to website users.
 CLASS_LABELS = {
     "akiec": "Actinic keratoses",
@@ -56,6 +59,11 @@ def load_models():
     return loaded
 
 
+@app.errorhandler(413)
+def request_too_large(_error):
+    return jsonify({"error": "Image upload must be 10 MiB or smaller."}), 413
+
+
 @app.route("/predict", methods=["POST"])
 def predict():
     # Classify an uploaded image and report when the models are unsure.
@@ -63,8 +71,10 @@ def predict():
         return jsonify({"error": "Please attach an image in the 'image' field."}), 400
     try:
         with Image.open(request.files["image"].stream) as image:
+            if image.width * image.height > MAX_IMAGE_PIXELS:
+                return jsonify({"error": "Image dimensions are too large."}), 400
             tensor = PREPROCESS(image.convert("RGB")).unsqueeze(0).to(DEVICE)
-    except UnidentifiedImageError, OSError:
+    except (UnidentifiedImageError, OSError, Image.DecompressionBombError):
         return (
             jsonify(
                 {"error": "We couldn't read that file as an image. Try a JPG or PNG."}
