@@ -15,6 +15,7 @@ RUN uv pip install --system flask pillow gunicorn numpy filelock typing-extensio
 
 COPY src ./src
 COPY models ./models
+COPY gunicorn.conf.py .
 
 EXPOSE 7860
-CMD ["sh", "-c", "gunicorn --bind 0.0.0.0:${PORT:-7860} --workers 1 --threads 2 --timeout 120 'diopscan:app'"]
+CMD ["sh", "-c", "gunicorn --config gunicorn.conf.py --bind 0.0.0.0:${PORT:-7860} --workers 1 --threads 2 --timeout 120 'diopscan:app'"]
