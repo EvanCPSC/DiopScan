@@ -12,14 +12,14 @@ uv sync
 uv run --with jupyter jupyter lab notebooks/preprocess.ipynb
 ```
 
-
 # API
 
-Place `resnet18_finetuned.pt` and `resnet18_sqrt_weights.pt` in the `models/` directory, then start the API:
+Place `resnet18_finetuned.pt` and `resnet18_sqrt_weights.pt` in the `models/`
+directory, then start the API:
 
 ```sh
 uv sync
-uv run flask --app diopscan run
+uv run flask --app diopscan run --port 7860
 ```
 
 Check that the models are available:
@@ -54,7 +54,8 @@ cd site
 
 ## Developing
 
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+Once you've created a project and installed dependencies with `npm install` (or
+`pnpm install` or `yarn`), start a development server:
 
 ```sh
 npm run dev
